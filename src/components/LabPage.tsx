@@ -14,6 +14,7 @@ import {
   type HttpResponse,
 } from "../realHttp";
 import { useRealLabs } from "../realServer";
+import { reviewCode } from "../remediation";
 import { openTargetApp, targetChannel, type TargetState } from "../target/link";
 import { Check, LabIcon, Lock, LockOpen, Play, Reset, Shield } from "./icons";
 import { LAB_UI } from "./labUI";
@@ -157,6 +158,8 @@ export function LabPage({
   const solvedHere = isSolved(id, level);
   // Lv5 cannot be cleared; its write-up unlocks once Lv4 has been beaten.
   const solutionUnlocked = solvedHere || (level === 5 && isSolved(id, 4));
+  // Comments point at the gap, so they wait for the clear. Lv5 has no gap to give away.
+  const sourceCode = solvedHere || level === 5 ? spec.code : reviewCode(spec.code);
   const executionJudged = result?.renderHtml !== undefined;
   const succeeded = !!result && (executionJudged ? fired !== null : result.solved);
   const partial = !!result && !succeeded && !!result.progress;
@@ -478,7 +481,7 @@ export function LabPage({
         />
       ) : <><div className="defense-bar">
         <span className="defense-tag mono">防御 Lv{level}</span>
-        <span>{spec.defense}</span>
+        <span>{spec.guard ?? spec.defense}</span>
       </div>
 
       <div className="mobile-tabs" role="tablist" aria-label="表示ペイン" data-testid="mobile-tabs">
@@ -833,7 +836,10 @@ export function LabPage({
             {inspector === "source" && (
               <>
                 <div className="file-label mono">server.js — Lv{level}（疑似コード）</div>
-                <pre className="code">{spec.code}</pre>
+                <pre className="code" data-testid="source-code">{sourceCode}</pre>
+                {sourceCode !== spec.code && (
+                  <p className="dim" data-testid="source-comments-hidden">クリアすると、コメント付きのコードを表示します。</p>
+                )}
               </>
             )}
             {inspector === "solution" &&

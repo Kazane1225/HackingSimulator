@@ -35,6 +35,25 @@ test.describe("progressive hints", () => {
   });
 });
 
+test.describe("source comments", () => {
+  test("comments that explain the gap appear only after the clear", async ({ lab, page }) => {
+    const gapComment = "エンコードしていない";
+    await lab.goto(HINT_LAB);
+    await lab.selectLevel(3);
+    await lab.openInspectorTab("source");
+    await expect(page.getByTestId("source-code")).toContainText("res.send(");
+    await expect(page.getByTestId("source-code")).not.toContainText(gapComment);
+    await expect(page.getByTestId("source-comments-hidden")).toBeVisible();
+
+    await lab.send(XSS_PARAM, XSS_EXPLOITS[3].comment);
+    await expect(lab.statusBadge).toHaveText(STATUS.success);
+
+    await lab.openInspectorTab("source");
+    await expect(page.getByTestId("source-code")).toContainText(gapComment);
+    await expect(page.getByTestId("source-comments-hidden")).toBeHidden();
+  });
+});
+
 test.describe("solution unlock", () => {
   test("the solution stays locked until the level is cleared", async ({ lab }) => {
     await lab.goto(HINT_LAB);

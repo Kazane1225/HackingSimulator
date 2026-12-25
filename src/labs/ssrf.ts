@@ -123,6 +123,7 @@ function run(level: Level, input: LabInput): AttackResult {
 
 const levels: Record<Level, LevelSpec> = {
   1: {
+    guard: "防御なし。",
     defense: "URL を無検証でサーバーから取得する。",
     hints: [
       "外部 URL 取得機能は、サーバー自身から見える宛先にも届きます。",
@@ -134,6 +135,7 @@ const levels: Record<Level, LevelSpec> = {
 return response.text(); // 宛先制限なし`,
   },
   2: {
+    guard: "`localhost` 宛ての URL を拒否する。",
     defense: "URL 文字列に `localhost` が含まれる場合だけ拒否する。",
     hints: [
       "同じホストを表す別の書き方があります。",
@@ -145,6 +147,7 @@ return response.text(); // 宛先制限なし`,
 return fetch(url);`,
   },
   3: {
+    guard: "ホスト名が `example.com` で終わる URL だけを許可する。",
     defense: "ホスト名が `example.com` で終わることだけを許可する（名前解決後の IP は見ない）。",
     hints: [
       "`127.0.0.1` は許可リスト外です。防御が拒否リストから許可リストに変わっています。",
@@ -157,10 +160,11 @@ return fetch(url);`,
 return fetch(url); // 解決後の IP を見ていない`,
   },
   4: {
+    guard: "許可リストに加え、URL の解決先 IP を検証する。",
     defense: "許可リストに加え、初回 URL の解決先 IP を検証する。リダイレクト先は再検証しない。",
     hints: [
-      "サブドメインでの内部解決は初回検査で落ちます。ソースの redirect 処理を読みましょう。",
-      "許可された公開ホストが、別 URL へ 302 を返すと？",
+      "サブドメインでの内部解決は検査で落ちます。検査が終わってから取得が終わるまでに、宛先が変わることはありませんか？",
+      "リダイレクト先は再検証されません。許可された公開ホストが、別 URL へ 302 を返すと？",
       "まずデフォルトの banner を取得すると、応答に `/redirect?to=` が出ます。その先を内部 IP にしてみます。",
     ],
     solution:

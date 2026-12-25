@@ -115,6 +115,7 @@ function run(level: Level, input: LabInput): AttackResult {
 
 const levels: Record<Level, LevelSpec> = {
   1: {
+    guard: "カード番号を vault トークンに変換して置く。",
     defense: "防御なし。カード番号は Base64 で置いてあるだけ。",
     hints: [
       "画面の vault= は『暗号文』として表示されています。ソースではどう復号していますか？",
@@ -125,10 +126,11 @@ const levels: Record<Level, LevelSpec> = {
     code: `const card = atob(token); // 「暗号化」と書いているが Base64`,
   },
   2: {
+    guard: "v2: 新しい形式のトークンに変え、鍵を使って変換する。",
     defense: "v2: プレフィックスと、固定バイト 0x42 の XOR。",
     hints: [
       "Lv1 の Base64 はそのままでは v2 として解釈されません。",
-      "ソースの鍵は 1 バイトです。XOR は同じ操作でもう一度かけると元に戻ります。",
+      "ソースの鍵は 0x42 の 1 バイトで、変換は XOR です。XOR は同じ操作でもう一度かけると元に戻ります。",
       "画面の v2 トークンを、action=decrypt で送ってください。",
     ],
     solution: "画面の `v2:` トークンを decrypt します。鍵 0x42 がソースにあり、XOR は秘密になっていません。",
@@ -136,20 +138,22 @@ const levels: Record<Level, LevelSpec> = {
 const card = xor(atob(token.slice(3)), 0x42);`,
   },
   3: {
+    guard: "v3: 変換方式を変更し、v2 トークンを拒否する。",
     defense: "v3: 4 文字ずつ反転してから Base64。XOR は廃止。",
     hints: [
       "v2 トークンはプレフィックス検査で落ちます。方式が変わっています。",
-      "反転は暗号ではありません。もう一度反転すると元に戻ります。",
+      "v3 は 4 文字ずつ反転しているだけで、鍵はありません。もう一度反転すると元に戻ります。",
       "画面の v3 トークンを decrypt してください。",
     ],
     solution: "画面の `v3:` トークンを decrypt します。ブロック反転は鍵のない並べ替えです。",
     code: `const card = reverseBlocks(atob(token.slice(3)), 4);`,
   },
   4: {
+    guard: "v4: パスフレーズによる変換と、チェックサムの検査。",
     defense: "v4: パスフレーズ hunter2 の繰り返し XOR と、暗号文のチェックサム。",
     hints: [
       "チェックサムは平文ではなく Base64 本文の足し算です。誰でも再計算できます。",
-      "パスフレーズはソースに書かれています。繰り返し XOR も可逆です。",
+      "パスフレーズ `hunter2` はソースに書かれています。繰り返し XOR も可逆です。",
       "画面の v4 トークンを decrypt してください。",
     ],
     solution: "画面の `v4:` トークンを decrypt します。鍵がソースにあり、チェックサムは改ざん検知になっていません。",

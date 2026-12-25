@@ -206,6 +206,7 @@ function run(level: Level, input: LabInput): AttackResult {
 
 const levels: Record<Level, LevelSpec> = {
   1: {
+    guard: "防御なし。",
     defense: "防御なし。入力をそのままシェルコマンドに連結する。",
     hints: [
       "「ソース」を読みましょう。入力はコマンドのどこに埋め込まれ、シェルはそれをどう解釈しますか？",
@@ -217,6 +218,7 @@ const levels: Record<Level, LevelSpec> = {
     code: `exec("ping -c 1 " + host);  // シェル経由`,
   },
   2: {
+    guard: "セミコロン ( ; ) を除去する。",
     defense: "セミコロン ( ; ) を除去する。",
     hints: [
       "Lv1 の手口は通りません。「ソース」で、除去される文字を確認しましょう。",
@@ -229,6 +231,7 @@ const levels: Record<Level, LevelSpec> = {
 exec("ping -c 1 " + h);`,
   },
   3: {
+    guard: "ホスト名をダブルクオートで囲んでシェルに渡す。",
     defense: "ホスト名をダブルクオートで囲んでシェルに渡す。",
     hints: [
       "Lv2 の `&&` はクオートの内側では連結になりません。防御が『文字を消す』から『クオートで囲む』に変わっています。",
@@ -241,6 +244,7 @@ exec("ping -c 1 " + h);`,
 // ダブルクオート内の $(...) は展開される`,
   },
   4: {
+    guard: "ホスト名をシングルクオートで囲んでシェルに渡す。",
     defense: "ホスト名をシングルクオートで囲んでシェルに渡す。",
     hints: [
       "Lv3 の `$()` はシングルクオートの中では展開されません。ソースの囲み文字を確認しましょう。",

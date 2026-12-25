@@ -66,10 +66,11 @@ function run(level: Level, input: LabInput): AttackResult {
 
 const levels: Record<Level, LevelSpec> = {
   1: {
+    guard: "防御なし。",
     defense: "種類を検証せず、元のファイル名で Web 公開ディレクトリへ保存する。",
     hints: [
-      "アップロード先がスクリプトを実行できる場所です。",
-      "サーバーが PHP と判断する拡張子を使います。",
+      "保存されたファイルは、どこに置かれ、どう配信されますか？",
+      "アップロード先はスクリプトを実行できる場所です。サーバーが PHP と判断する拡張子を使います。",
       "`shell.php` に PHP コードを入れてアップロードします。",
     ],
     solution: "filename を `shell.php`、内容を `<?php system('id'); ?>` にします。",
@@ -77,6 +78,7 @@ const levels: Record<Level, LevelSpec> = {
 // 種類検証なし・実行可能な場所`,
   },
   2: {
+    guard: "`.php` ファイルを拒否する。",
     defense: "ファイル名の末尾が `.php` の場合だけ拒否する。",
     hints: [
       "単純な末尾比較は複数の拡張子をどう扱うでしょうか？",
@@ -88,6 +90,7 @@ const levels: Record<Level, LevelSpec> = {
 saveToWebRoot(name); // Apache の設定は .php.jpg も PHP として処理`,
   },
   3: {
+    guard: "画像拡張子の許可リストと、サーバー側のマジックバイト検査。",
     defense: "画像拡張子の許可リストと、サーバー側のマジックバイト検査。元のファイル名で保存する。",
     hints: [
       "Content-Type はもう信用していません。ソースは先頭バイトと拡張子を見ています。",
@@ -100,6 +103,7 @@ if (!bytes.startsWith(JPEG_MAGIC)) deny();
 saveToWebRoot(name, bytes); // 再エンコードしていない`,
   },
   4: {
+    guard: "画像をデコードして再エンコードし、拡張子も許可リストで絞る。",
     defense: "画像はデコードして再エンコードする。拡張子許可リストにレガシーな `.phtml` が残っている。",
     hints: [
       "`.jpg` のポリグロットは再エンコードで消えます。`.php` も拒否されます。",

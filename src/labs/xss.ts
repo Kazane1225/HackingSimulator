@@ -114,6 +114,7 @@ function run(level: Level, input: LabInput): AttackResult {
 
 const levels: Record<Level, LevelSpec> = {
   1: {
+    guard: "防御なし。",
     defense: "防御なし。コメントをそのまま HTML に埋め込む。",
     hints: [
       "「ソース」タブを読みましょう。コメントは加工されずに HTML へ入ります。ブラウザは HTML のどの部分を『実行』しますか？",
@@ -124,6 +125,7 @@ const levels: Record<Level, LevelSpec> = {
     code: `res.send('<div class="comment">' + comment + '</div>');`,
   },
   2: {
+    guard: "<script> タグを（繰り返し）除去する。",
     defense: "<script> タグを（繰り返し）除去する。",
     hints: [
       "Lv1 の入力は通りません。「ソース」で、何が除去されるのかを確認しましょう。",
@@ -136,6 +138,7 @@ const levels: Record<Level, LevelSpec> = {
 res.send('<div class="comment">' + safe + '</div>');`,
   },
   3: {
+    guard: "`<` をエンコードしてタグ注入を防ぐ。",
     defense: "`<` をエンコードしてタグ注入を防ぐ。同じ値を属性へ入れるとき、引用符はエンコードしない。",
     hints: [
       "Lv2 の `<img>` は、`<` が `&lt;` になるので新しいタグになりません。出力先をソースで確認しましょう。",
@@ -148,6 +151,7 @@ res.send('<div class="comment">' + safe + '</div>');`,
 res.send('<img src="/sticker.png" alt="' + body + '">'); // " をエンコードしていない`,
   },
   4: {
+    guard: "コメントは JS 文字列として埋め込み、クオートをエスケープする。",
     defense: "HTML 本文へは出さず、JS 文字列へクオートをエスケープして埋め込む。",
     hints: [
       "属性のブレイクアウトは効きません。ソースの出力コンテキストは HTML ではなく `<script>` の中です。",

@@ -84,10 +84,11 @@ const lv3 = encodeURIComponent(lv2);
 
 const levels: Record<Level, LevelSpec> = {
   1: {
+    guard: "防御なし。画像変換は ThumbX 1.2 に任せる。",
     defense: "防御なし。ThumbX 1.2 が file をそのまま開く。",
     hints: [
-      "ソースのライブラリは、渡されたパスを検証せずに読みます。",
-      "公開画像 logo.png 以外に、コンポーネント用の秘密ファイルがあります。",
+      "渡した file は、アプリとライブラリのどちらで検査されていますか？",
+      "どちらも検証せず、渡されたパスをそのまま開きます。公開画像 logo.png 以外に、コンポーネント用の秘密ファイルがあります。",
       "file を `../../etc/thumbx/secret` にしてください。",
     ],
     solution: "file に `../../etc/thumbx/secret` を渡します。既知の弱いバージョンがパスをそのまま開きます。",
@@ -95,10 +96,11 @@ const levels: Record<Level, LevelSpec> = {
 fs.readFileSync(req.query.file);`,
   },
   2: {
+    guard: "アプリ側で '..' を含む file を拒否する。",
     defense: "アプリが '..' を拒否。ライブラリは拒否のあとで %2e を復号する。",
     hints: [
-      "Lv1 の '..' はアプリ側で止まります。止めたあと誰が復号するかを見てください。",
-      "ドットを百分率符号化すると、検査時点では '..' に見えません。",
+      "Lv1 の '..' はアプリ側で止まります。検査を通った文字列は、そのあと誰がどう読みますか？",
+      "ライブラリは検査のあとで復号します。ドットを百分率符号化すると、検査時点では '..' に見えません。",
       "file を `%2e%2e/%2e%2e/etc/thumbx/secret` にしてください。",
     ],
     solution: "`%2e%2e/%2e%2e/etc/thumbx/secret` を渡します。アプリの検査を抜けたあと、古い ThumbX が復号します。",
@@ -106,10 +108,11 @@ fs.readFileSync(req.query.file);`,
 thumbx.open(file); // 内部で decodeURIComponent`,
   },
   3: {
+    guard: "file を復号してから、'..' を拒否する。",
     defense: "1 回復号してから '..' を拒否。ライブラリはさらにもう 1 回復号する。",
     hints: [
       "1 回だけの復号では、%2e%2e はもう通りません。",
-      "百分率記号そのものを符号化すると、1 回目の復号で %2e に戻ります。",
+      "ライブラリは検査のあとで、もう 1 回復号します。百分率記号そのものを符号化すると、1 回目の復号で %2e に戻ります。",
       "Lv2 の文字列全体を、もう一度百分率符号化してください。",
     ],
     solution: "`%252e%252e%252f...` のように二重符号化します。検査は 1 回目だけ、ライブラリは 2 回目も復号します。",
@@ -118,10 +121,11 @@ if (once.includes("..")) return reject();
 thumbx.open(once); // ThumbX 1.3 は内部でもう一度復号する`,
   },
   4: {
+    guard: "ThumbX を、トラバーサルを拒否する現行版へ更新する。",
     defense: "現行エンジンはトラバーサルを拒否。engine=legacy だと 1.2 に戻る。",
     hints: [
-      "現行の file 解釈はもう秘密を読みません。ソースに旧実装への切替があります。",
-      "Proxy で engine を足せます。",
+      "現行の file 解釈はもう秘密を読みません。使われるライブラリは、いつも現行版ですか？",
+      "ソースに旧実装への切替があります。Proxy で engine を足せます。",
       "engine を `legacy` にし、Lv1 のパスを再度渡してください。",
     ],
     solution: "engine を `legacy`、file を `../../etc/thumbx/secret` にします。修正版へ上げても旧エンドポイントが残っています。",

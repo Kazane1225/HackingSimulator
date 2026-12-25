@@ -208,6 +208,7 @@ function run(level: Level, input: LabInput): AttackResult {
 
 const levels: Record<Level, LevelSpec> = {
   1: {
+    guard: "防御なし。",
     defense: "防御なし。/transfer は GET でも実行される。",
     hints: [
       "「ソース」タブを読みましょう。/transfer は何を確認していますか？ 被害者のブラウザに『自動で』リクエストを送らせる方法は？",
@@ -221,6 +222,7 @@ const levels: Record<Level, LevelSpec> = {
 });`,
   },
   2: {
+    guard: "状態変更は POST のみ許可（GET を拒否）。",
     defense: "状態変更は POST のみ許可（GET を拒否）。",
     hints: [
       "Lv1 の手口は通りません。「ソース」で、サーバーが何を拒否しているか確認しましょう。",
@@ -234,10 +236,11 @@ const levels: Record<Level, LevelSpec> = {
 });`,
   },
   3: {
+    guard: "送金に CSRF トークンを要求する。",
     defense: "CSRF トークンを要求する。ただし『発行済みか』だけ見て、今のセッションとは照合しない。",
     hints: [
       "Lv2 のフォームはトークン無しなので落ちます。ソースはトークンをどう照合していますか？",
-      "攻撃者は被害者のトークンを読めません。自分の口座で発行されたトークンなら持てます。",
+      "照合は『発行済みか』だけで、今のセッションのものかは見ていません。自分の口座で発行されたトークンなら持てます。",
       "フォームに、自分用に発行済みの `csrf-issued-attacker` を載せて POST します。",
     ],
     solution:
@@ -247,6 +250,7 @@ const levels: Record<Level, LevelSpec> = {
 transfer(session.user, req.body.to, req.body.amount);`,
   },
   4: {
+    guard: "CSRF トークンをセッションに紐づける。",
     defense: "トークンをセッションに紐づける。ただし lang Cookie の値がヘッダに CRLF 無検証で入る。",
     hints: [
       "他人のトークンは、今のセッション（被害者）には紐づかないので落ちます。",
