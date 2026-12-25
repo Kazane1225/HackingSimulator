@@ -51,6 +51,12 @@ export function RemediationPanel({ lab, completed, onComplete, isSolved }: Props
   const allAttacksCleared = ATTACK_LEVELS.every((lv) => isSolved(lv));
   const predicted = ATTACK_LEVELS.every((lv) => predictions[lv] !== undefined);
 
+  /** The full description names the gap, so uncleared levels only get the guard. */
+  const describePatch = (level: Level) => {
+    const spec = lab.levels[level];
+    return isSolved(level) ? spec.defense : (spec.guard ?? spec.defense);
+  };
+
   const selectPatch = (index: number) => {
     setSelected(index);
     setPredictions({});
@@ -195,7 +201,7 @@ export function RemediationPanel({ lab, completed, onComplete, isSolved }: Props
 
                 <div className={`notice ${passed ? "ok" : "ng"}`}>
                   <strong>{passed ? "修正完了" : "回帰テスト失敗"}</strong>
-                  <p>この修正案の方針: {lab.levels[testedLevel].defense}</p>
+                  <p>この修正案の方針: {describePatch(testedLevel)}</p>
                   {passed ? (
                     <p>{remediation.reviewNote}</p>
                   ) : isSolved(testedLevel) ? (
@@ -220,7 +226,7 @@ export function RemediationPanel({ lab, completed, onComplete, isSolved }: Props
             {order.map((level, index) => (
               <div key={level} className={`answer-row ${level === 5 ? "ok" : ""}`}>
                 <span className="mono">{PATCH_LABELS[index]}</span>
-                <span>{lab.levels[level].defense}</span>
+                <span>{describePatch(level)}</span>
                 <span className="dim">{level === 5 ? "既知の攻撃をすべて防ぐ" : `Lv${level} の攻撃で突破される`}</span>
               </div>
             ))}

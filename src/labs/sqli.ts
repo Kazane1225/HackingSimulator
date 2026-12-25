@@ -333,6 +333,7 @@ function run(level: Level, input: LabInput): AttackResult {
 
 const levels: Record<Level, LevelSpec> = {
   1: {
+    guard: "防御なし。",
     defense: "防御なし。入力をそのまま SQL に連結する。",
     hints: [
       "「ソース」タブを読みましょう。入力は SQL 文のどこに、どのように埋め込まれていますか？",
@@ -346,6 +347,7 @@ const levels: Record<Level, LevelSpec> = {
 db.query(q);`,
   },
   2: {
+    guard: "コメント記号 (--, #, /* */) を除去する。",
     defense: "コメント記号 (--, #, /* */) を除去する。",
     hints: [
       "Lv1 の入力は通りません。「ソース」で、除去される記号を確認しましょう。",
@@ -359,6 +361,7 @@ let p = password.replace(/--|#|\\/\\*|\\*\\//g, "");
 const q = "...WHERE username='" + u + "' AND password='" + p + "'";`,
   },
   3: {
+    guard: "ログイン欄のクオートを SQL 方式でエスケープする。",
     defense: "ログイン欄のクオートを SQL 方式でエスケープする。ただし隠しパラメータ id は数値として連結する。",
     hints: [
       "Lv2 の `' OR '1'='1` は、`'` が `''` に変換されてただの検索文字列になります。防御の種類が変わっています。",
@@ -373,6 +376,7 @@ let q = "SELECT * FROM users WHERE username='" + u + "' AND password='" + p + "'
 if (req.body.id) q += " AND id=" + req.body.id; // 数値だから安全、と思っている`,
   },
   4: {
+    guard: "username / password をプレースホルダでバインドする。",
     defense: "username / password はプレースホルダ。表示用フィルタ role だけ文字列連結が残っている。",
     hints: [
       "ログイン欄への注入は効きません。OR で入れてもパスワードは出ません。",

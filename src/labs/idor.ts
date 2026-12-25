@@ -141,10 +141,11 @@ function run(level: Level, input: LabInput): AttackResult {
 
 const levels: Record<Level, LevelSpec> = {
   1: {
+    guard: "ログインを必須にする。",
     defense: "認証のみ。注文 ID とログインユーザーの所有関係を確認しない。",
     hints: [
       "画面に出ているのは自分の注文だけです。URL の注文番号は誰が決めていますか？",
-      "自分の注文 1001 の隣には、別ユーザーの注文がありそうです。",
+      "サーバーは注文の持ち主を確認していません。自分の注文 1001 の隣には、別ユーザーの注文がありそうです。",
       "Proxy で `orderId` を `1002` に書き換えて送信します。",
     ],
     solution: "Proxy で注文 ID を `1002` に変更すると、Bob の注文が表示されます。",
@@ -152,6 +153,7 @@ const levels: Record<Level, LevelSpec> = {
 return res.json(order); // 所有者を確認していない`,
   },
   2: {
+    guard: "注文 ID を推測しにくい値にし、所有者も確認する。",
     defense: "推測しにくい注文 ID を使うが、owner パラメータを信用する。",
     hints: [
       "ランダムな ID は認可の代わりにはなりません。",
@@ -163,11 +165,12 @@ return res.json(order); // 所有者を確認していない`,
 if (order.owner !== req.query.owner) deny(); // 攻撃者が owner を指定できる`,
   },
   3: {
+    guard: "注文 GET で、ログインユーザーが所有者かを検証する。",
     defense: "注文 GET は所有者を検証する。一括エクスポート API には認可がない。",
     hints: [
       "owner や role の改ざんは、注文 API では効かなくなりました。連番 `1002` ももう使えません。",
       "自分の注文 1001 を表示すると、応答に related_order が付きませんか？",
-      "endpoint を `/api/export` にし、漏れた related_order を付けます。",
+      "一括エクスポートの API は所有者を確認しません。endpoint を `/api/export` にし、漏れた related_order を付けます。",
     ],
     solution:
       "自分の注文応答の `related_order`（`ORD-B0B-42`）を `/api/export` に付けます。CSV 出力用 API が認可をスキップしています。",
@@ -177,10 +180,11 @@ app.get("/api/export", (req, res) => {
 });`,
   },
   4: {
+    guard: "注文 GET とエクスポートで、所有者を検証する。",
     defense: "REST とエクスポートは所有者を検証する。GraphQL リゾルバだけ認可がない。",
     hints: [
-      "エクスポートも塞がれました。店の画面に『GraphQL (dev)』タブはありませんか？",
-      "`{ __schema { types { name } } }` で型を見られます。REST の認可はここを通りません。",
+      "エクスポートも塞がれました。注文を読み出せる経路は、ほかに残っていませんか？",
+      "店の画面に『GraphQL (dev)』タブがあります。`{ __schema { types { name } } }` で型を見られ、REST の認可はここを通りません。",
       "Lv3 で見た related_order を GraphQL の order に載せます。連番 ID は通りません。",
     ],
     solution: "`POST /graphql` 相当として endpoint `/graphql`、`orderId=ORD-B0B-42` を送ります。order リゾルバが所有者を見ていません。",

@@ -65,6 +65,7 @@ for (const lab of LABS) {
   for (const lv of [1, 2, 3, 4, 5] as Level[]) {
     const n = lab.levels[lv].hints.length;
     check(lv === 5 ? n >= 2 : n >= 3, `Lv${lv} has progressive hints (${n})`);
+    if (lv < 5) check(!!lab.levels[lv].guard, `Lv${lv} has a spoiler-free guard text`);
   }
 
   const defaults = Object.fromEntries(lab.fields.map((f) => [f.name, f.default ?? ""]));

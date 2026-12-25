@@ -97,6 +97,7 @@ function run(level: Level, input: LabInput): AttackResult {
 
 const levels: Record<Level, LevelSpec> = {
   1: {
+    guard: "防御なし。",
     defense: "防御なし。メモをログ行へそのまま連結する。",
     hints: [
       "ログイン中のユーザーは guest のままです。メモはログの末尾に連結されます。",
@@ -107,6 +108,7 @@ const levels: Record<Level, LevelSpec> = {
     code: `log(\`user=guest action=\${action} note=\${user}\`); // user の改行を残している`,
   },
   2: {
+    guard: "メモと action から改行 \\n を除く。",
     defense: "メモと action から改行 \\n だけを除く。\\r は残る。",
     hints: [
       "Lv1 の `\\n` は取り除かれ、1 行のままです。",
@@ -118,6 +120,7 @@ const levels: Record<Level, LevelSpec> = {
 log(note); // \\r は残る。監視は \\r でも改行する`,
   },
   3: {
+    guard: "改行をすべて除き、ログを 1 個の JSON にする。",
     defense: "\\r と \\n を除き、ログは 1 個の JSON。メモは文字列として埋め込んでいる。",
     hints: [
       "改行では行を増やせません。ログは JSON オブジェクトです。",
@@ -128,6 +131,7 @@ log(note); // \\r は残る。監視は \\r でも改行する`,
     code: `log('{"user":"guest","action":"' + action + '","note":"' + note + '"}');`,
   },
   4: {
+    guard: "ログを JSON として正しくエスケープする。",
     defense: "JSON としてエスケープして記録する。実行する操作は隠しパラメータ op。",
     hints: [
       "引用符は文字列の中に残り、JSON の構造は壊れません。",

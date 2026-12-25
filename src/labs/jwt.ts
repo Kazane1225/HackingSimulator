@@ -229,6 +229,7 @@ function run(level: Level, input: LabInput): AttackResult {
 
 const levels: Record<Level, LevelSpec> = {
   1: {
+    guard: "JWT で権限を確認する。",
     defense: "JWT の alg を信用し、`none`（署名なし）を許可する。",
     hints: [
       "JWT は `header.payload.signature` の 3 部分です。",
@@ -240,20 +241,22 @@ const levels: Record<Level, LevelSpec> = {
 if (header.alg === "none") return decode(token.payload); // 禁止すべき`,
   },
   2: {
+    guard: "署名のないトークン（`none`）を拒否し、HS256 で検証する。",
     defense: "`none` は拒否するが、HS256 の秘密鍵に推測可能な `secret` を使う。",
     hints: [
-      "署名があっても、共有秘密鍵が弱ければオフラインで HMAC を計算できます。",
-      "よく使われる鍵 `secret` が辞書から見つかりました。",
+      "`none` は拒否されます。HS256 の署名は、何を知っていれば作れますか？",
+      "共有秘密鍵が弱ければ、オフラインで HMAC を計算できます。よく使われる鍵 `secret` が辞書から見つかりました。",
       "header.alg を HS256、payload.role を admin にし、「HS256 で署名」に `secret` を入れて送ります。",
     ],
     solution: `弱い鍵 \`secret\` で HMAC-SHA256 署名したトークン:\n\`${WEAK_TOKEN}\``,
     code: `jwt.verify(token, "secret", { algorithms: ["HS256"] }); // 推測可能な固定鍵`,
   },
   3: {
+    guard: "`none` と弱い HMAC 鍵を拒否し、RS256 で検証する。",
     defense: "none と弱い HMAC 鍵を拒否し RS256 で検証する。ただし header の alg を信用する。",
     hints: [
       "弱い鍵 `secret` では HMAC が一致しません。ソースは公開鍵で検証しています。",
-      "ライブラリが alg をトークンから読むと、非対称の公開鍵を HMAC の秘密に使えませんか？",
+      "検証に使う alg は、トークンの header から読まれています。非対称の公開鍵を HMAC の秘密に使えませんか？",
       "alg を HS256 にし、「HS256 で署名」の鍵に公開鍵の PEM 文字列（`-----BEGIN PUBLIC KEY-----` から末尾の改行まで）を入れます。公開鍵は Lv3 以上の応答に表示されます。",
     ],
     solution: `公開鍵を HMAC 秘密にしたトークン:\n\`${CONFUSION_TOKEN}\``,
@@ -262,6 +265,7 @@ jwt.verify(token, key); // algorithms を固定していない
 // alg=HS256 だと公開鍵が HMAC 秘密になる`,
   },
   4: {
+    guard: "弱い HMAC 鍵と、公開鍵の HMAC への使い回しを拒否する。",
     defense: "弱い secret と公開鍵 HMAC を拒否する。検証鍵は header の jku が指す JWKS から取る。",
     hints: [
       "公開鍵を HMAC に使う混同は拒否されます。鍵はどこから来ますか？",

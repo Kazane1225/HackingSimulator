@@ -91,9 +91,10 @@ function run(level: Level, input: LabInput): AttackResult {
 
 const levels: Record<Level, LevelSpec> = {
   1: {
+    guard: "防御なし。",
     defense: "防御なし。role=admin なら署名なしで適用する。",
     hints: [
-      "更新マニフェストの role を見てください。署名は空でも処理されます。",
+      "更新マニフェストには role があります。適用してよいかを、サーバーは何で判断していますか？",
       "ソースは role が admin なら適用します。署名の検査はありません。",
       "manifest の role を `admin` にしてください。",
     ],
@@ -101,30 +102,33 @@ const levels: Record<Level, LevelSpec> = {
     code: `if (manifest.role === "admin") apply(manifest); // signature は未使用`,
   },
   2: {
+    guard: "signature がマニフェストと一致するときだけ適用する。",
     defense: "マニフェスト文字列の SHA-256 と signature が一致するときだけ適用する。鍵はない。",
     hints: [
-      "Lv1 のままでは署名が足りません。本文のハッシュは誰でも計算できます。",
-      "鍵はありません。SHA-256 の入力はマニフェスト文字列そのものです。",
+      "Lv1 のままでは署名が合いません。signature は、何から計算されていますか？",
+      "鍵はなく、マニフェスト文字列の SHA-256 と比べているだけです。本文のハッシュは誰でも計算できます。",
       "role を admin にした JSON の SHA-256 を signature に入れてください。",
     ],
     solution: "admin の JSON を SHA-256 した値を signature にします。鍵がないダイジェストは、改ざんした側が計算し直せます。",
     code: `if (signature !== sha256(manifestText)) reject();`,
   },
   3: {
+    guard: "signature を HMAC-SHA256 で検証する。",
     defense: "HMAC-SHA256。鍵はソースの定数 build。",
     hints: [
-      "ハッシュだけだと拒否されます。HMAC の鍵がソースにあります。",
-      "鍵は `build` です。本文全体に HMAC-SHA256 をかけてください。",
+      "ハッシュだけだと拒否されます。HMAC には鍵が要ります。その鍵はどこにありますか？",
+      "鍵はソースに書かれた `build` です。本文全体に HMAC-SHA256 をかけてください。",
       "admin のマニフェストを、鍵 build で HMAC した値を signature にしてください。",
     ],
     solution: "鍵 `build` で admin の JSON 全体を HMAC-SHA256 します。鍵がソースにある署名は秘密になっていません。",
     code: `if (signature !== hmacSha256(manifestText, "build")) reject();`,
   },
   4: {
+    guard: "公開ビルドごとに、HMAC-SHA256 の署名を発行して検証する。",
     defense: "HMAC の対象は name と version だけ。role は署名に入っていない。",
     hints: [
-      "本文全体の HMAC はもう一致しません。署名対象が狭くなっています。",
-      "応答の published-sig は、公開ビルドの name と version だけの署名です。",
+      "本文全体の HMAC はもう一致しません。署名は、マニフェストのどこまでを覆っていますか？",
+      "署名が覆うのは name と version だけで、role は外にあります。応答の published-sig は、公開ビルドのその署名です。",
       "name と version はそのまま、role を admin にし、published-sig を signature に入れてください。",
     ],
     solution: "公開ビルドの published-sig を使い、role だけ admin に変えます。署名が覆っていない項目は書き換わっても通ります。",

@@ -64,6 +64,7 @@ function run(level: Level, input: LabInput): AttackResult {
 
 const levels: Record<Level, LevelSpec> = {
   1: {
+    guard: "防御なし。",
     defense: "防御なし。本番でも /debug が開いている。",
     hints: [
       "トップページ以外に、開発用のパスが残っていませんか？",
@@ -74,10 +75,11 @@ const levels: Record<Level, LevelSpec> = {
     code: `app.get("/debug", (req, res) => res.send(secrets)); // NODE_ENV を見ていない`,
   },
   2: {
+    guard: "/debug へのアクセスを拒否する。",
     defense: "パスが文字列 /debug と完全一致するときだけ拒否する。",
     hints: [
-      "完全一致の拒否は、少し違う書き方を通しがちです。",
-      "同じハンドラへ届く、末尾が違うパスがソースにあります。",
+      "`/debug` は拒否されます。サーバーは、パスをどう見比べて拒否していますか？",
+      "拒否するのは完全一致のときだけです。同じハンドラへ届く、末尾が違うパスがソースにあります。",
       "path を `/debug/` にしてください。",
     ],
     solution: "path を `/debug/` にします。拒否は `/debug` と等しいときだけです。",
@@ -85,10 +87,11 @@ const levels: Record<Level, LevelSpec> = {
 app.get("/debug/", leak);`,
   },
   3: {
+    guard: "/debug を、表記ゆれも含めて拒否する。",
     defense: "末尾スラッシュを落として /debug を拒否する。Actuator は別。",
     hints: [
-      "デバッグの表記ゆれは塞がっています。フレームワーク付属の管理 URL は別です。",
-      "ソースに /actuator/env が残っています。",
+      "デバッグの表記ゆれは塞がっています。アプリが自分で作ったページ以外に、公開されている URL はありませんか？",
+      "フレームワーク付属の管理 URL は止まっていません。ソースに /actuator/env が残っています。",
       "path を `/actuator/env` にしてください。",
     ],
     solution: "path を `/actuator/env` にします。アプリ本体を直しても、有効なままの Actuator が秘密を返します。",
@@ -96,10 +99,11 @@ app.get("/debug/", leak);`,
 app.get("/actuator/env", leak); // 依存のデフォルトを止めていない`,
   },
   4: {
+    guard: "デバッグと Actuator を停止する。",
     defense: "デバッグと Actuator は停止。公開フォルダに .env が残っている。",
     hints: [
-      "管理 URL はもう返りません。設定ファイルそのものが置かれていないか見てください。",
-      "ドットで始まるファイルは、静的配信の対象から外し忘れがちです。",
+      "管理 URL はもう返りません。プログラムが返すページ以外に、配信されているものはありませんか？",
+      "公開フォルダに設定ファイルが残っています。ドットで始まるファイルは、静的配信の対象から外し忘れがちです。",
       "path を `/.env` にしてください。",
     ],
     solution: "path を `/.env` にします。秘密が公開ディレクトリへコピーされたままです。",

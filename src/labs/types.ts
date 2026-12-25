@@ -66,11 +66,18 @@ export interface LootItem {
 
 /** Educational description of one security level of a lab. */
 export interface LevelSpec {
-  /** What the defense does, in one line. */
+  /**
+   * Shown above the workbench before the level is cleared: only what is
+   * protected, never where the gap is. Required for Lv1-4; Lv5 has no gap and
+   * falls back to {@link defense}.
+   */
+  guard?: string;
+  /** What the defense does including its gap, in one line. Spoils the level. */
   defense: string;
   /**
-   * Nudges that do not give the answer away, ordered from a general pointer to
-   * a concrete technique. The UI reveals them one at a time (always available).
+   * Nudges ordered from a general pointer to a concrete technique. The UI
+   * reveals them one at a time, but the first is open from the start, so it
+   * must not name the gap.
    */
   hints: string[];
   /** A working payload / approach (revealed only after the level is solved). */

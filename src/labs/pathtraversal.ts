@@ -160,6 +160,7 @@ function run(level: Level, input: LabInput): AttackResult {
 
 const levels: Record<Level, LevelSpec> = {
   1: {
+    guard: "防御なし。",
     defense: "防御なし。BASE + '/' + 入力 をそのまま読み込む。",
     hints: [
       "「ソース」を読みましょう。ベースディレクトリと入力はどのように結合されますか？",
@@ -172,6 +173,7 @@ const levels: Record<Level, LevelSpec> = {
 res.send(fs.readFileSync(path));`,
   },
   2: {
+    guard: "`../` を除去する。",
     defense: "`../` を除去する（ただし 1 回だけ）。",
     hints: [
       "Lv1 の入力は通りません。「ソース」で、除去が『何回』行われるかを確認しましょう。",
@@ -184,6 +186,7 @@ res.send(fs.readFileSync(path));`,
 const path = BASE + "/" + name;`,
   },
   3: {
+    guard: "拡張子 `.txt` だけを許可する。",
     defense: "拡張子 `.txt` だけを許可する。検査はデコード・ヌルバイト切断の前。",
     hints: [
       "Lv2 の `../` 細工は、末尾が `.txt` でないと拒否されます。許可リストに切り替わっています。",
@@ -197,6 +200,7 @@ const path = BASE + "/" + decodeURIComponent(name);
 // C の API は \\0 以降を無視することがある`,
   },
   4: {
+    guard: "`..` を含む名前を拒否する。",
     defense: "`..` を拒否し、残った名前を `path.join(BASE, name)` で結合する。",
     hints: [
       "`../` もヌルバイトも通りません。先に公開の `readme.txt` を開きましょう。",

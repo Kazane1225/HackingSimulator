@@ -26,7 +26,7 @@ export function patchOrder(labId: string): Level[] {
 
 /**
  * The attack-mode pseudo-code annotates its own holes ("role は連結のまま").
- * Patches are reviewed without those annotations. Only `// ` followed by a
+ * Patches, and the source of an uncleared level, are shown without them. Only `// ` followed by a
  * space counts as a comment, so regexes like `/\.\.\//g` and URLs survive.
  */
 export function reviewCode(code: string): string {
